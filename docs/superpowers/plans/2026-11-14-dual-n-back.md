@@ -103,8 +103,8 @@ M.abort(state)                  -- no-op marker; real guard lives in trainer.gui
 M.serialize(state) -> string    -- not needed if routing through wrapper; expose schema version check
 ```
 
-- [ ] **Step 1: Write `tests/storage_test.lua`** — defaults when nothing stored; corrupt/missing/wrong `v` → defaults; history cap at 12; best updated only when level rises; `record_block` increments `blocks` counter correctly; load after record round-trips.
-- [ ] **Step 2: Run, watch fail. Step 3: Implement. Step 4: green. Step 5: commit.**
+- [x] **Step 1: Write `tests/storage_test.lua`** — defaults when nothing stored; corrupt/missing/wrong `v` → defaults; history cap at 12; best updated only when level rises; `record_block` increments `blocks` counter correctly; load after record round-trips.
+- [x] **Step 2: Run, watch fail. Step 3: Implement. Step 4: green.** Verified: RED module-not-found → 7/7 green; commit `03e5ebb`.
 
 ---
 
@@ -116,8 +116,8 @@ M.serialize(state) -> string    -- not needed if routing through wrapper; expose
 **Interfaces:**
 - Produces: `theme.resolve(appearance) -> tokens`; `layout.rect(name)` constants used by the gui_script (window 960×640, header 52, grid origin, stat pair columns, history rows, button bounds).
 
-- [ ] **Step 1:** Write both modules with values verbatim from the spec token tables. No test cycle; verified visually in Task 6.
-- [ ] **Step 2:** Commit.
+- [x] **Step 1:** Write both modules with values verbatim from the spec token tables. No test cycle; verified visually in Task 6.
+- [x] **Step 2:** Commit.
 
 ---
 
