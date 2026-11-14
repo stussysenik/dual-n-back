@@ -1,0 +1,15 @@
+{
+  "mcp": {
+    "servers": {
+      "defold": {
+        "type": "local",
+        "command": [
+          "node",
+          "/Users/senik/.local/share/defold-mcp/dist/index.js",
+          "--project",
+          "/Users/senik/Desktop/dual-n-back"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+script: "/main/trainer.gui_script"
+textures {
+  texture: "/assets/white.atlas"
+  name: "white"
+}
+fonts {
+  font: "/fonts/inter-numeral.font"
+  name: "inter-numeral"
+}
+fonts {
+  font: "/fonts/inter-heading.font"
+  name: "inter-heading"
+}
+fonts {
+  font: "/fonts/inter-body.font"
+  name: "inter-body"
+}
+fonts {
+  font: "/fonts/inter-label.font"
+  name: "inter-label"
+}
+fonts {
+  font: "/fonts/inter-micro.font"
+  name: "inter-micro"
+}

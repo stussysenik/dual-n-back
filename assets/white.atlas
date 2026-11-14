@@ -1,0 +1,5 @@
+images {
+  image: "/assets/white.png"
+}
+extrude_borders: 0
+inner_padding: 0

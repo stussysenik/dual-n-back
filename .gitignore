@@ -2,3 +2,6 @@
 build/
 .internal/
 *.log
+/.editor_settings
+/.internal
+/build

@@ -1,0 +1,22 @@
+-- Skeleton: the home/session/summary screens land in Tasks 5–7 of the plan.
+-- Task 1 ships an empty paper window; this stub only proves the wiring boots.
+
+function init(self)
+  msg.post(".", "acquire_input_focus")
+  -- .gui background_color is deprecated and ignored; draw the canvas as a node
+  local bg = gui.new_box_node(vmath.vector3(480, 320, 0), vmath.vector3(960, 640, 0))
+  gui.set_color(bg, vmath.vector4(0.9882, 0.9882, 0.9882, 1))
+end
+
+function final(self)
+end
+
+function on_message(self, message_id, message, sender)
+end
+
+function update(self, dt)
+end
+
+function on_input(self, action_id, action)
+  return false
+end

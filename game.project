@@ -1,0 +1,29 @@
+[project]
+title = Dual N-Back
+version = 1.0.0
+developer = dual n-back
+publisher = dual n-back
+
+[bootstrap]
+main_collection = /main/main.collection
+render = /builtins/render/default.render
+
+[display]
+width = 960
+height = 640
+high_dpi = True
+samples = 4
+fullscreen = False
+update_frequency = 60
+vsync = True
+
+[input]
+game_binding = /input/game.input_binding
+repeat_interval = 0.2
+repeat_delay = 0.5
+
+[physics]
+type = 2D
+
+[script]
+shared_state = True
