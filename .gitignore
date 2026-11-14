@@ -4,4 +4,4 @@ build/
 *.log
 /.editor_settings
 /.internal
-/build
+/build.superpowers/
