@@ -1,0 +1,317 @@
+<!doctype html>
+<!-- dual n-back — screens mock, 2026-11-14 · throwaway · not imported by production · undo = delete this folder -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dual n-back — screens mock</title>
+<style>
+@font-face { font-family: Inter; font-weight: 400; src: url("../../../fonts/Inter-Regular.ttf") format("truetype"); }
+@font-face { font-family: Inter; font-weight: 500; src: url("../../../fonts/Inter-Medium.ttf") format("truetype"); }
+@font-face { font-family: Inter; font-weight: 600; src: url("../../../fonts/Inter-SemiBold.ttf") format("truetype"); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #e9e9e9; font-family: Inter, "Helvetica Neue", sans-serif; padding: 32px; }
+.page { display: flex; flex-direction: column; gap: 36px; }
+.row { display: flex; gap: 36px; }
+.cell figcaption { font-size: 11px; letter-spacing: .12em; color: #555; margin: 0 0 8px 2px; }
+
+.frame {
+  width: 960px; height: 640px; position: relative; overflow: hidden;
+  background: var(--canvas); color: var(--text);
+  font-feature-settings: "tnum" 1;
+}
+.frame.light { --canvas:#fcfcfc; --surface:#f4f4f4; --text:#1c1c1c; --muted:#6e6e6e; --hairline:#e1e1e1; --hairline-strong:#c9c9c9; --inverse:#1c1c1c; --on-inverse:#fcfcfc; }
+.frame.dark  { --canvas:#000000; --surface:#101010; --text:#f2f2f2; --muted:#8a8a8a; --hairline:#1f1f1f; --hairline-strong:#2b2b2b; --inverse:#f2f2f2; --on-inverse:#000000; }
+
+.header {
+  height: 52px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 200px; border-bottom: 1px solid var(--hairline);
+  font-size: 11px; letter-spacing: .12em; color: var(--muted);
+}
+.header .l { font-size: 13px; letter-spacing: 0; color: var(--text); }
+.rule { height: 1px; background: var(--hairline); margin: 0 200px; }
+
+/* numerals & labels */
+.num { font-size: 56px; font-weight: 600; letter-spacing: -2.8px; line-height: 1; font-variant-numeric: tabular-nums; }
+.micro { font-size: 11px; letter-spacing: .12em; color: var(--muted); }
+.label { font-size: 13px; color: var(--muted); }
+
+/* home */
+.stats { display: flex; padding: 40px 200px 0; }
+.stat { flex: 1; }
+.stat .label { margin-top: 10px; font-size: 11px; letter-spacing: .08em; }
+.home-rule-1 { margin-top: 36px; }
+.controls { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 200px 0; }
+.control-group { display: flex; align-items: center; gap: 14px; }
+.control-label { width: 88px; font-size: 13px; color: var(--muted); }
+.seg { display: flex; border: 1px solid var(--hairline-strong); border-radius: 2px; overflow: hidden; }
+.seg button {
+  height: 44px; min-width: 96px; padding: 0 20px; border: 0; border-left: 1px solid var(--hairline-strong);
+  background: transparent; color: var(--text); font-family: Inter; font-size: 13px; cursor: default;
+}
+.seg button:first-child { border-left: 0; }
+.seg button.on { background: var(--inverse); color: var(--on-inverse); font-weight: 500; }
+.start-row { padding: 22px 200px 0; }
+.btn-outline {
+  height: 44px; padding: 0 22px; display: inline-flex; align-items: center; gap: 12px;
+  background: transparent; border: 1px solid var(--hairline-strong); border-radius: 2px;
+  color: var(--text); font-family: Inter; font-size: 15px;
+}
+.btn-outline .kbd { color: var(--muted); }
+.last-label { padding: 20px 200px 0; font-size: 11px; letter-spacing: .1em; color: var(--muted); }
+.hist { margin: 10px 200px 0; }
+.hist-row {
+  display: grid; grid-template-columns: 104px 48px 1fr 72px; align-items: center;
+  height: 40px; border-top: 1px solid var(--hairline);
+  font-size: 13px; font-variant-numeric: tabular-nums;
+}
+.hist-row .acc { text-align: right; }
+.footnote {
+  position: absolute; left: 200px; right: 200px; bottom: 16px;
+  border-top: 1px solid var(--hairline); padding-top: 10px;
+  font-size: 11px; color: var(--muted);
+}
+
+/* session */
+.grid-wrap { padding: 34px 200px 0; display: flex; flex-direction: column; align-items: center; }
+.grid { display: grid; grid-template-columns: repeat(3, 96px); gap: 8px; }
+.cellbox { width: 96px; height: 96px; border: 1px solid var(--hairline-strong); border-radius: 2px; }
+.cellbox.on { background: var(--text); }
+.fixation { height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--muted); }
+.cues { display: flex; gap: 72px; align-items: center; padding: 2px 200px 0; }
+.cue { display: flex; align-items: center; gap: 12px; }
+.key {
+  width: 28px; height: 28px; border: 1px solid var(--hairline-strong); border-radius: 2px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600;
+}
+.cue .what { font-size: 15px; }
+.feedback { height: 44px; margin: 0 200px; display: flex; align-items: center; justify-content: center; gap: 48px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.feedback .ok { color: var(--text); }
+.feedback .bad { color: var(--muted); }
+
+/* summary */
+.statement { padding: 42px 200px 0; font-size: 11px; letter-spacing: .12em; color: var(--muted); }
+.hero { display: flex; gap: 88px; padding: 16px 200px 0; }
+.hero .label { margin-top: 10px; font-size: 11px; letter-spacing: .08em; }
+.level-line { padding: 32px 200px 0; font-size: 22px; font-weight: 600; letter-spacing: -0.2px; }
+.rows { margin: 18px 200px 0; }
+.row-line {
+  display: grid; grid-template-columns: 64px 1fr; align-items: center;
+  height: 36px; border-top: 1px solid var(--hairline); font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.row-line .k { color: var(--muted); }
+.btn-row { display: flex; align-items: center; gap: 32px; padding: 26px 200px 0; }
+.quiet { height: 44px; display: inline-flex; align-items: center; gap: 12px; padding: 0 4px; color: var(--text); font-family: Inter; font-size: 15px; background: none; border: 0; }
+.quiet .kbd { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ─────────── home · light / dark ─────────── -->
+<div class="page">
+
+  <div class="row">
+    <figure class="cell">
+      <figcaption>home · light</figcaption>
+      <div class="frame light">
+        <div class="header"><span>dual n-back</span><span></span></div>
+        <div class="stats">
+          <div class="stat"><div class="num">2</div><div class="label">level</div></div>
+          <div class="stat"><div class="num">12</div><div class="label">best</div></div>
+          <div class="stat"><div class="num">41</div><div class="label">blocks</div></div>
+        </div>
+        <div class="rule home-rule-1"></div>
+        <div class="controls">
+          <div class="control-group">
+            <span class="control-label">mode</span>
+            <div class="seg"><button class="on">dual</button><button>visual</button><button>audio</button></div>
+          </div>
+          <div class="control-group">
+            <span class="control-label">appearance</span>
+            <div class="seg"><button class="on" style="min-width:72px">light</button><button style="min-width:72px">dark</button></div>
+          </div>
+        </div>
+        <div class="start-row"><button class="btn-outline">start <span class="kbd">· space</span></button></div>
+        <div class="rule" style="margin-top:22px"></div>
+        <div class="last-label">last blocks</div>
+        <div class="hist">
+          <div class="hist-row"><span>2026-11-14</span><span>dual</span><span>2 → 3</span><span class="acc">85%</span></div>
+          <div class="hist-row"><span>2026-11-13</span><span>dual</span><span>3</span><span class="acc">60%</span></div>
+          <div class="hist-row"><span>2026-11-12</span><span>visual</span><span>4 → 3</span><span class="acc">55%</span></div>
+        </div>
+        <div class="footnote">history rows are illustrative in this mock — real rows come from your blocks</div>
+      </div>
+    </figure>
+
+    <figure class="cell">
+      <figcaption>home · dark</figcaption>
+      <div class="frame dark">
+        <div class="header"><span>dual n-back</span><span></span></div>
+        <div class="stats">
+          <div class="stat"><div class="num">2</div><div class="label">level</div></div>
+          <div class="stat"><div class="num">12</div><div class="label">best</div></div>
+          <div class="stat"><div class="num">41</div><div class="label">blocks</div></div>
+        </div>
+        <div class="rule home-rule-1"></div>
+        <div class="controls">
+          <div class="control-group">
+            <span class="control-label">mode</span>
+            <div class="seg"><button class="on">dual</button><button>visual</button><button>audio</button></div>
+          </div>
+          <div class="control-group">
+            <span class="control-label">appearance</span>
+            <div class="seg"><button style="min-width:72px">light</button><button class="on" style="min-width:72px">dark</button></div>
+          </div>
+        </div>
+        <div class="start-row"><button class="btn-outline">start <span class="kbd">· space</span></button></div>
+        <div class="rule" style="margin-top:22px"></div>
+        <div class="last-label">last blocks</div>
+        <div class="hist">
+          <div class="hist-row"><span>2026-11-14</span><span>dual</span><span>2 → 3</span><span class="acc">85%</span></div>
+          <div class="hist-row"><span>2026-11-13</span><span>dual</span><span>3</span><span class="acc">60%</span></div>
+          <div class="hist-row"><span>2026-11-12</span><span>visual</span><span>4 → 3</span><span class="acc">55%</span></div>
+        </div>
+        <div class="footnote">history rows are illustrative in this mock — real rows come from your blocks</div>
+      </div>
+    </figure>
+  </div>
+
+  <!-- ─────────── session · stimulus phase ─────────── -->
+  <div class="row">
+    <figure class="cell">
+      <figcaption>session · stimulus · light</figcaption>
+      <div class="frame light">
+        <div class="header"><span class="l">n-back · level 2</span><span>trial 2/20</span></div>
+        <div class="grid-wrap">
+          <div class="grid">
+            <div class="cellbox"></div><div class="cellbox"></div><div class="cellbox"></div>
+            <div class="cellbox"></div><div class="cellbox on"></div><div class="cellbox"></div>
+            <div class="cellbox"></div><div class="cellbox"></div><div class="cellbox"></div>
+          </div>
+          <div class="fixation"></div>
+        </div>
+        <div class="cues">
+          <div class="cue"><span class="key">a</span><span class="what">audio</span></div>
+          <div class="cue"><span class="key">l</span><span class="what">visual</span></div>
+        </div>
+        <div class="rule" style="margin:14px 200px 0"></div>
+        <div class="feedback"></div>
+      </div>
+    </figure>
+
+    <figure class="cell">
+      <figcaption>session · stimulus · dark</figcaption>
+      <div class="frame dark">
+        <div class="header"><span class="l">n-back · level 2</span><span>trial 2/20</span></div>
+        <div class="grid-wrap">
+          <div class="grid">
+            <div class="cellbox"></div><div class="cellbox"></div><div class="cellbox"></div>
+            <div class="cellbox"></div><div class="cellbox on"></div><div class="cellbox"></div>
+            <div class="cellbox"></div><div class="cellbox"></div><div class="cellbox"></div>
+          </div>
+          <div class="fixation"></div>
+        </div>
+        <div class="cues">
+          <div class="cue"><span class="key">a</span><span class="what">audio</span></div>
+          <div class="cue"><span class="key">l</span><span class="what">visual</span></div>
+        </div>
+        <div class="rule" style="margin:14px 200px 0"></div>
+        <div class="feedback"></div>
+      </div>
+    </figure>
+  </div>
+
+  <!-- ─────────── session · response phase ─────────── -->
+  <div class="row">
+    <figure class="cell">
+      <figcaption>session · response · light</figcaption>
+      <div class="frame light">
+        <div class="header"><span class="l">n-back · level 2</span><span>trial 2/20</span></div>
+        <div class="grid-wrap">
+          <div class="grid">
+            <div class="cellbox"></div><div class="cellbox"></div><div class="cellbox"></div>
+            <div class="cellbox"></div><div class="cellbox"></div><div class="cellbox"></div>
+            <div class="cellbox"></div><div class="cellbox"></div><div class="cellbox"></div>
+          </div>
+          <div class="fixation">·</div>
+        </div>
+        <div class="cues">
+          <div class="cue"><span class="key">a</span><span class="what">audio</span></div>
+          <div class="cue"><span class="key">l</span><span class="what">visual</span></div>
+        </div>
+        <div class="rule" style="margin:14px 200px 0"></div>
+        <div class="feedback"><span class="ok">audio ✓</span><span class="bad">visual ×</span></div>
+      </div>
+    </figure>
+
+    <figure class="cell">
+      <figcaption>session · response · dark</figcaption>
+      <div class="frame dark">
+        <div class="header"><span class="l">n-back · level 2</span><span>trial 2/20</span></div>
+        <div class="grid-wrap">
+          <div class="grid">
+            <div class="cellbox"></div><div class="cellbox"></div><div class="cellbox"></div>
+            <div class="cellbox"></div><div class="cellbox"></div><div class="cellbox"></div>
+            <div class="cellbox"></div><div class="cellbox"></div><div class="cellbox"></div>
+          </div>
+          <div class="fixation">·</div>
+        </div>
+        <div class="cues">
+          <div class="cue"><span class="key">a</span><span class="what">audio</span></div>
+          <div class="cue"><span class="key">l</span><span class="what">visual</span></div>
+        </div>
+        <div class="rule" style="margin:14px 200px 0"></div>
+        <div class="feedback"><span class="ok">audio ✓</span><span class="bad">visual ×</span></div>
+      </div>
+    </figure>
+  </div>
+
+  <!-- ─────────── summary · light / dark ─────────── -->
+  <div class="row">
+    <figure class="cell">
+      <figcaption>summary · light</figcaption>
+      <div class="frame light">
+        <div class="statement">block done</div>
+        <div class="hero">
+          <div class="stat"><div class="num">90%</div><div class="label">visual</div></div>
+          <div class="stat"><div class="num">80%</div><div class="label">audio</div></div>
+        </div>
+        <div class="level-line">level 2 → 3</div>
+        <div class="rows">
+          <div class="row-line"><span class="k">visual</span><span>6 hits · 1 miss · 1 fa</span></div>
+          <div class="row-line"><span class="k">audio</span><span>5 hits · 2 miss · 0 fa</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-outline">again <span class="kbd">· space</span></button>
+          <button class="quiet">home <span class="kbd">· esc</span></button>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="cell">
+      <figcaption>summary · dark</figcaption>
+      <div class="frame dark">
+        <div class="statement">block done</div>
+        <div class="hero">
+          <div class="stat"><div class="num">90%</div><div class="label">visual</div></div>
+          <div class="stat"><div class="num">80%</div><div class="label">audio</div></div>
+        </div>
+        <div class="level-line">level 2 → 3</div>
+        <div class="rows">
+          <div class="row-line"><span class="k">visual</span><span>6 hits · 1 miss · 1 fa</span></div>
+          <div class="row-line"><span class="k">audio</span><span>5 hits · 2 miss · 0 fa</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-outline">again <span class="kbd">· space</span></button>
+          <button class="quiet">home <span class="kbd">· esc</span></button>
+        </div>
+      </div>
+    </figure>
+  </div>
+
+</div>
+</body>
+</html>
