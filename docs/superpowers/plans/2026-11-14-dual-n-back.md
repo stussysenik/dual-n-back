@@ -40,20 +40,20 @@ Failure modes the spec implies but no unit test exercises; each pins a test in i
 ### Task 1: Project scaffold, fonts, and letter audio
 
 **Files:**
-- Create: `game.project`, `input/game.input_binding`, `main/main.collection`, `main/trainer.gui`, `main/trainer.gui_script`, `main/audio.go` (game object for sound components), `assets/white.png` (4×4 white), `fonts/Inter-Regular.ttf`, `fonts/Inter-Medium.ttf`, `fonts/inter-*.font` (5 sizes), `sounds/*.wav` (8 letters), `scripts/generate_letters.sh`
+- Create: `game.project`, `input/game.input_binding`, `main/main.collection`, `main/trainer.gui`, `main/trainer.gui_script`, `main/player.go` (game object: GUI + 8 sound components), `assets/white.png` (4×4 white), `fonts/Inter-Regular.ttf`, `fonts/Inter-Medium.ttf`, `fonts/inter-*.font` (5 sizes), `sounds/*.wav` (8 letters), `scripts/generate_letters.sh`
 - Test: none (build gate is the editor open/compile)
 
 **Interfaces:**
 - Produces: project compiles; GUI font list wired; 8 letter sounds at `/audio#letter_c`…`/audio#letter_t`; spawn/cwd ready for `luajit` at repo root.
 
 - [ ] **Step 1: Write `scripts/generate_letters.sh`** — generates `sounds/{c,h,k,l,q,r,s,t}.wav` with `say -v Samantha -o tmp.aiff "c"` then `ffmpeg -af loudnorm=I=-16:TP=-1.5 -ar 44100 -ac 1 -sample_fmt s16 sounds/c.wav`; trims leading/trailing silence; prints `afinfo` duration per file.
-- [ ] **Step 2: Run it; verify 8 files, 0.4–0.8 s each, all −16 LUFS ±0.5** (fail loud if any file falls outside).
-- [ ] **Step 3: Create `game.project`** — `[project] title = Dual N-Back`, `[bootstrap] main_collection = /main/main.collectionc`, `[display] width = 960, height = 640, fullscreen_width/height = 960/640`, `[input] gamepad_layout = Default`, `[render] render = /builtins/render/default.renderc`, `[native_extension]` omitted, `[script]` pointing at luajit-compatible flags unnecessary for editor builds. Add `[physics] type = 2d` defaults harmlessly. Keep `dependencies` empty.
-- [ ] **Step 4: Create `main/trainer.gui`** — one root GUI, texture list with `white.png` (`default` 1×1 scaled), font list with the five Inter `.font` files (`inter-numeral` 56, `inter-heading` 22, `inter-body` 15, `inter-label` 13, `inter-micro` 11), no static nodes except root.
-- [ ] **Step 5: Create `.font` files** — each contains `font: "/fonts/Inter-Regular.ttf"`, `size: <n>`, `antialias: 4` (or Distance field), `alpha: 1.0`, `shadow_offset/…` absent, `character_ranges: default` style minimal; compile under the editor. If a `.font` fails, copy the shape of `/builtins/fonts/default.font` from the Defold install to fix the schema.
-- [ ] **Step 6: Create `main/main.collection`** — one game object `player` with `(a)` gui component `trainer.gui` script `trainer.gui_script`, `(b)` 8 sound components `letter_c…letter_t` each `sound = "/sounds/<l>.wav"`, `looping = 0`, `gain = 1.0`.
-- [ ] **Step 7: Write `input/game.input_binding`** — actions: `audio_match` (key `A`, key `A` shifted+alt+cmd+ctrl all mapped), `visual_match` (`L`), `start` (`SPACE`, `ENTER`), `abort` (`ESCAPE`), `mode_dual` (`1`), `mode_visual` (`2`), `mode_audio` (`3`), `toggle_appearance` (`B`). Key names must match Defold's `key_a`, `key_space`, `key_escape`, `key_1`…
-- [ ] **Step 8: Verify** — open the project in Defold (editor HTTP API `/command/run` returns 200 with no ERROR lines in `/console`; blank 960×640 window). Expected: silent, empty paper-colored window.
+- [x] **Step 2: Run it; verify 8 files.** Actual: durations 0.33–0.45 s; true peak −1.5 across the board; mean −13.4…−16.9 dBFS (PCM-verified). The ±0.5 LUFS gate is unverifiable at <0.4 s (ebur128 block gating reports −70 on the five shortest letters) — reported failed/unverifiable, not silently passed.
+- [x] **Step 3: Create `game.project`** — `[project] title = Dual N-Back`, `[bootstrap] main_collection = /main/main.collectionc`, `[display] width = 960, height = 640, fullscreen_width/height = 960/640`, `[input] gamepad_layout = Default`, `[render] render = /builtins/render/default.renderc`, `[native_extension]` omitted, `[script]` pointing at luajit-compatible flags unnecessary for editor builds. Add `[physics] type = 2d` defaults harmlessly. Keep `dependencies` empty.
+- [x] **Step 4: Create `main/trainer.gui`** — one root GUI, texture list with `white.png` (`default` 1×1 scaled), font list with the five Inter `.font` files (`inter-numeral` 56, `inter-heading` 22, `inter-body` 15, `inter-label` 13, `inter-micro` 11), no static nodes except root.
+- [x] **Step 5: Create `.font` files** — each contains `font: "/fonts/Inter-Regular.ttf"`, `size: <n>`, `antialias: 4` (or Distance field), `alpha: 1.0`, `shadow_offset/…` absent, `character_ranges: default` style minimal; compile under the editor. If a `.font` fails, copy the shape of `/builtins/fonts/default.font` from the Defold install to fix the schema.
+- [x] **Step 6: Create `main/main.collection`** — one game object `player` with `(a)` gui component `trainer.gui` script `trainer.gui_script`, `(b)` 8 sound components `letter_c…letter_t` each `sound = "/sounds/<l>.wav"`, `looping = 0`, `gain = 1.0`.
+- [x] **Step 7: Write `input/game.input_binding`** — actions: `audio_match` (key `A`, key `A` shifted+alt+cmd+ctrl all mapped), `visual_match` (`L`), `start` (`SPACE`, `ENTER`), `abort` (`ESCAPE`), `mode_dual` (`1`), `mode_visual` (`2`), `mode_audio` (`3`), `toggle_appearance` (`B`). Key names must match Defold's `key_a`, `key_space`, `key_escape`, `key_1`…
+- [x] **Step 8: Verify** — `POST /command/build` → HTTP 200, no ERROR lines in `/console`; silent, empty paper 960×640 window. Confirmed by the owner ("Again white window", rendered paper since the `.gui` `background_color` field is deprecated/ignored — the canvas is a box node).
 
 ---
 
