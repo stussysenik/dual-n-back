@@ -58,3 +58,10 @@
 - What does not carry: the engine, the GUI scripts, and the Lua module implementations themselves (ported, not linked).
 - The plan `docs/superpowers/plans/2026-11-14-dual-n-back.md` is marked frozen in its header (banner added in this entry's commit). Ledger at `.superpowers/sdd/2026-11-14-dual-n-back/progress.md` notes the freeze. Undo for the freeze = revert this commit; the folder itself is never deleted.
 - Root-cause framing for the graveyard: the target was mis-scoped at kickoff ("desktop app" was taken at face value) and the deploy question ("where does this ship?") was never asked at intake. Recorded per the house rule: a changed mind is a new entry, not an edit of history.
+
+## 2026-11-14 — repo pushed to GitHub; two-repo story written down
+
+- Owner asked: "create both git repos for both ... explain it in the readme — this was confusing." This repo (`dual-n-back`) created on GitHub as **stussysenik/dual-n-back**, private (owner's yes against stussysenik; matches dual-n-back-app). Description set: "dual n-back — attempt #1 (Defold, desktop), frozen 2026-11-14. the live app: stussysenik/dual-n-back-app". Homepage set to https://dual-n-back-app.vercel.app.
+- README.md added (this repo had none): what this repo is, frozen status, why (delivery target re-scoped to web + iOS; engine unverifiable on this machine), where the live app lives, and a "the two repos" section naming which artifacts live where. dual-n-back-app's README gained the same section, mirrored.
+- The uncommitted `main/trainer.gui_script` WIP (+218 lines, attempt #1's Task 6 home screen) stays uncommitted and unpushed — in-flight owner work, not this task.
+- dual-n-back-app description verified, unchanged: owner-approved line (what it is + production URL) — left as written.
