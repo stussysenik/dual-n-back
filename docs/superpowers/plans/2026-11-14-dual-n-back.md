@@ -1,5 +1,7 @@
 # dual n-back Implementation Plan
 
+> **FROZEN 2026-11-14** — owner pivot: delivery is web + iOS (Expo), desktop third. This plan executed Tasks 1–4 + 5 (mock) before the freeze; Tasks 6–9 are superseded by the Expo attempt in `../dual-n-back-app`. See JOURNAL.md 2026-11-14 pivot entry. Do not execute this plan further.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (recommended for this plan) to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** A proper, local-only dual n-back trainer for working memory, desktop, in Defold, styled like constrained-todo — ink-on-paper monochrome, oversized numerals, hairlines, calm lower-case voice.
