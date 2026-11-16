@@ -1,14 +1,196 @@
--- Skeleton: the home/session/summary screens land in Tasks 5–7 of the plan.
--- Task 1 ships an empty paper window; this stub only proves the wiring boots.
+-- trainer.gui_script — imperative GUI built from theme/layout tokens.
+-- Screens land one task at a time: home here (Task 6), session (7), summary (8).
+-- Defold has no node ids for dynamic nodes, so every node is kept in
+-- self.nodes and the whole tree is torn down and rebuilt on state change.
+
+local theme = require "modules.theme"
+local layout = require "modules.layout"
+local storage = require "modules.storage"
+
+local save_path = sys.get_save_file("dual-n-back", "save")
+
+-- One file for settings and block data; blocks are only written on session
+-- completion, so an abort never reaches this path. Appearance is a setting and
+-- persists on toggle — the no-save rule is about block results, not settings.
+local function load_state()
+  return storage.load(function() return sys.load(save_path) end)
+end
+local function persist(state)
+  sys.save(save_path, storage.serialize(state))
+end
+
+local function rgba(c)
+  return vmath.vector4(c.r, c.g, c.b, c.a)
+end
+
+local function add(self, node)
+  self.nodes[#self.nodes + 1] = node
+  return node
+end
+local function zseq(self)
+  self._z = (self._z or 0) + 1
+  return self._z
+end
+local function text(self, tokens, font, pos, str, color_role, pivot)
+  local node = gui.new_text_node(vmath.vector3(pos.x, pos.y, zseq(self)), str)
+  gui.set_font(node, font)
+  gui.set_pivot(node, pivot or gui.PIVOT_W)
+  gui.set_color(node, rgba(tokens[color_role or "text"]))
+  return add(self, node)
+end
+local function box(self, pos, size, color_role_or_color, tokens, alpha)
+  local node = gui.new_box_node(vmath.vector3(pos.x, pos.y, zseq(self)), vmath.vector3(size.w, size.h, 0))
+  local color = color_role_or_color
+  if type(color) == "string" then
+    color = tokens[color]
+  end
+  gui.set_color(node, vmath.vector4(color.r, color.g, color.b, alpha == nil and 1 or alpha))
+  return add(self, node)
+end
+-- 1-pt horizontal hairline spanning the content column
+local function hairline(self, y, tokens, role)
+  return box(self, { x = 200 + 280, y = y }, { w = 560, h = layout.hairline_h }, role or "hairline", tokens)
+end
+local function resolve_font(name) return name end -- font names are the .gui `name:` strings
+
+-- outline control: transparent body, hairlineStrong border made of 4 thin boxes
+local function outline(self, tokens, x, y, w, h)
+  local border = tokens.hairlineStrong
+  local parts = {
+    { x = x + w / 2, y = y + h - 0.5, size = { w = w, h = 1 } },
+    { x = x + w / 2, y = y + 0.5, size = { w = w, h = 1 } },
+    { x = x + 0.5, y = y + h / 2, size = { w = 1, h = h } },
+    { x = x + w - 0.5, y = y + h / 2, size = { w = 1, h = h } },
+  }
+  for _, p in ipairs(parts) do
+    box(self, p.x and { x = p.x, y = p.y } or p, p.size, border, tokens)
+  end
+  return gui.new_box_node(vmath.vector3(0, 0, 0), vmath.vector3(0, 0, 0)) -- placeholder unused; kept trivial
+end
+
+-- segmented control: border container, inverse fill on the selected segment
+local function segmented(self, tokens, x, y, options, selected, seg_w, on_pick)
+  local n = #options
+  local total = n * seg_w
+  -- fills
+  for i, option in ipairs(options) do
+    local sx = x + (i - 1) * seg_w
+    local is_sel = (i == selected)
+    box(self, { x = sx + seg_w / 2, y = y + 22 }, { w = seg_w - (is_sel and 2 or 0), h = 42 },
+      is_sel and tokens.inverse or tokens.canvas, tokens, is_sel and 1 or 0)
+    local color_role = is_sel and "onInverse" or "text"
+    text(self, tokens, resolve_font("inter-label"), { x = sx + seg_w / 2, y = y + 22 },
+      option, color_role, gui.PIVOT_CENTER)
+    local pick = box(self, { x = sx + seg_w / 2, y = y + 22 }, { w = seg_w, h = 44 },
+      tokens.canvas, tokens, 0)
+    self.clicks[#self.clicks + 1] = { node = pick, on_pick = on_pick, payload = option }
+  end
+  -- container border: 4 thin boxes
+  local border = tokens.hairlineStrong
+  box(self, { x = x + total / 2, y = y + 44 - 0.5 }, { w = total, h = 1 }, border, tokens)
+  box(self, { x = x + total / 2, y = y + 0.5 }, { w = total, h = 1 }, border, tokens)
+  box(self, { x = x + 0.5, y = y + 22 }, { w = 1, h = 44 }, border, tokens)
+  box(self, { x = x + total - 0.5, y = y + 22 }, { w = 1, h = 44 }, border, tokens)
+  for i = 1, n - 1 do
+    box(self, { x = x + i * seg_w, y = y + 22 }, { w = 1, h = 44 }, border, tokens)
+  end
+end
+
+local function teardown(self)
+  for _, node in ipairs(self.nodes) do
+    gui.delete_node(node)
+  end
+  self.nodes = {}
+  self.clicks = {}
+  self._z = 0
+end
+
+local function show_home(self)
+  teardown(self)
+  local tokens = theme.resolve(self.state.appearance)
+  self.tokens = tokens
+  -- paper canvas (the .gui background_color is ignored, so the canvas is a node)
+  box(self, { x = 480, y = 320 }, { w = 960, h = 640 }, tokens.canvas, tokens)
+  -- header: wordmark left, hairline on the bottom edge
+  text(self, tokens, "inter-micro", { x = 200, y = 614 }, "dual n-back", "textMuted", gui.PIVOT_W)
+  hairline(self, 588, tokens)
+  -- stat pair: level · best · blocks for the selected mode
+  local mode = self.mode
+  local stats = {
+    { value = tostring(self.state.level[mode]), label = "level" },
+    { value = tostring(self.state.best[mode]), label = "best" },
+    { value = tostring(self.state.blocks), label = "blocks" },
+  }
+  for i, stat in ipairs(stats) do
+    local col = layout.stat_col(i)
+    text(self, tokens, "inter-numeral", { x = col.x, y = 520 }, stat.value, "text", gui.PIVOT_W)
+    text(self, tokens, "inter-micro", { x = col.x, y = 472 }, stat.label, "textMuted", gui.PIVOT_W)
+  end
+  hairline(self, 434, tokens)
+  -- mode segmented control
+  text(self, tokens, "inter-label", { x = 200, y = 396 }, "mode", "textMuted", gui.PIVOT_W)
+  local mode_index = ({ dual = 1, visual = 2, audio = 3 })[mode]
+  segmented(self, tokens, 292, 374, { "dual", "visual", "audio" }, mode_index, 96, function(selected)
+    self.mode = selected
+    show_home(self)
+  end)
+  -- appearance segmented control
+  text(self, tokens, "inter-label", { x = 200, y = 340 }, "appearance", "textMuted", gui.PIVOT_W)
+  local appearance_index = self.state.appearance == "light" and 1 or 2
+  segmented(self, tokens, 292, 318, { "light", "dark" }, appearance_index, 72, function(selected)
+    self.state.appearance = selected
+    persist(self.state)
+    show_home(self)
+  end)
+  -- start control: outline button, "start · space"
+  local btn = { x = 200, y = 252, w = 160, h = 44 }
+  local border = tokens.hairlineStrong
+  box(self, { x = btn.x + btn.w / 2, y = btn.y + btn.h - 0.5 }, { w = btn.w, h = 1 }, border, tokens)
+  box(self, { x = btn.x + btn.w / 2, y = btn.y + 0.5 }, { w = btn.w, h = 1 }, border, tokens)
+  box(self, { x = btn.x + 0.5, y = btn.y + 22 }, { w = 1, h = 44 }, border, tokens)
+  box(self, { x = btn.x + btn.w - 0.5, y = btn.y + 22 }, { w = 1, h = 44 }, border, tokens)
+  text(self, tokens, "inter-body", { x = btn.x + 20, y = btn.y + 22 }, "start", "text", gui.PIVOT_W)
+  text(self, tokens, "inter-body", { x = btn.x + 64, y = btn.y + 22 }, "· space", "textMuted", gui.PIVOT_W)
+  self.clicks[#self.clicks + 1] = { node = box(self, { x = btn.x + btn.w / 2, y = btn.y + 22 }, { w = btn.w, h = 44 },
+    tokens.canvas, tokens, 0), on_pick = function() self.start_requested = true end, payload = nil }
+  hairline(self, 229, tokens)
+  -- last blocks (history, newest first — storage appends chronologically)
+  text(self, tokens, "inter-micro", { x = 200, y = 199 }, "last blocks", "textMuted", gui.PIVOT_W)
+  local history = self.state.history
+  if #history == 0 then
+    text(self, tokens, "inter-body", { x = 200, y = 160 }, "no blocks yet", "textMuted", gui.PIVOT_W)
+  else
+    local row_h = layout.history_row_h
+    for i = 1, math.min(#history, 3) do
+      local row = history[#history - i + 1]
+      local y = 69 + (3 - i) * row_h + row_h / 2
+      hairline(self, y + row_h / 2, tokens)
+      local transition = row.level_to == row.n and tostring(row.level_to)
+        or (tostring(row.n) .. " → " .. tostring(row.level_to))
+      text(self, tokens, "inter-label", { x = 200, y = y }, row.d or "", "text", gui.PIVOT_W)
+      text(self, tokens, "inter-label", { x = 304, y = y }, row.mode or "", "text", gui.PIVOT_W)
+      text(self, tokens, "inter-label", { x = 352, y = y }, transition, "text", gui.PIVOT_W)
+      local acc = row.acc_visual and row.acc_audio
+        and string.format("%d%%", math.floor((row.acc_visual + row.acc_audio) / 2 * 100 + 0.5))
+        or ""
+      text(self, tokens, "inter-label", { x = 760, y = y }, acc, "text", gui.PIVOT_E)
+    end
+  end
+end
 
 function init(self)
   msg.post(".", "acquire_input_focus")
-  -- .gui background_color is deprecated and ignored; draw the canvas as a node
-  local bg = gui.new_box_node(vmath.vector3(480, 320, 0), vmath.vector3(960, 640, 0))
-  gui.set_color(bg, vmath.vector4(0.9882, 0.9882, 0.9882, 1))
+  self.state = load_state()
+  self.mode = "dual"
+  self.scene = "home"
+  self.nodes = {}
+  self.clicks = {}
+  self.start_requested = false
+  show_home(self)
 end
 
 function final(self)
+  teardown(self)
 end
 
 function on_message(self, message_id, message, sender)
@@ -17,6 +199,37 @@ end
 function update(self, dt)
 end
 
+local MODAL_KEYS = { mode_dual = "dual", mode_visual = "visual", mode_audio = "audio" }
+
 function on_input(self, action_id, action)
+  if not action.pressed then
+    -- mouse motion: could set a hand cursor; Defold needs hover plumbing — skipped
+    return false
+  end
+  -- keyboard
+  if MODAL_KEYS[action_id] and self.scene == "home" then
+    self.mode = MODAL_KEYS[action_id]
+    show_home(self)
+    return true
+  end
+  if action_id == hash("toggle_appearance") and self.scene == "home" then
+    self.state.appearance = self.state.appearance == "light" and "dark" or "light"
+    persist(self.state)
+    show_home(self)
+    return true
+  end
+  if action_id == hash("start") and self.scene == "home" then
+    self.start_requested = true -- Task 7 wires the session loop to this
+    return true
+  end
+  -- mouse: pick among the visible controls
+  if action_id == hash("touch") and action.x and action.y then
+    for _, click in ipairs(self.clicks) do
+      if gui.pick_node(click.node, action.x, action.y) then
+        click.on_pick(click.payload)
+        return true
+      end
+    end
+  end
   return false
 end
